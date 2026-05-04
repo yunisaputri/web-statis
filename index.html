@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyLog — Planner Pelajar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== DESK TEXTURE OVERLAY ===== -->
+  <div class="desk-texture" aria-hidden="true"></div>
+
+  <!-- ===== TOP BAR ===== -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="brand-icon">✎</span>
+      <span class="brand-name">StudyLog</span>
+    </div>
+    <div class="topbar-center">
+      <p class="daily-quote" id="dailyQuote">Memuat kutipan...</p>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn-darkmode" id="darkModeToggle" title="Toggle Dark Mode">
+        <span class="moon-icon">☾</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== PLANNER BOOK ===== -->
+  <main class="planner-book" role="main">
+
+    <!-- ===== LEFT PAGE: CALENDAR + STATS ===== -->
+    <section class="page page-left" aria-label="Kalender dan statistik">
+      
+      <!-- Spiral binding decoration -->
+      <div class="spiral-binding" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+
+      <!-- Page header -->
+      <div class="page-header">
+        <h1 class="page-title">Kalender</h1>
+        <p class="page-subtitle" id="currentMonthLabel">April 2025</p>
+      </div>
+
+      <!-- Calendar navigation -->
+      <div class="calendar-nav">
+        <button class="cal-nav-btn" id="prevMonth" aria-label="Bulan sebelumnya">‹</button>
+        <button class="cal-nav-btn" id="nextMonth" aria-label="Bulan berikutnya">›</button>
+      </div>
+
+      <!-- Calendar grid -->
+      <div class="calendar-wrapper">
+        <div class="calendar-days-header">
+          <span>Min</span><span>Sen</span><span>Sel</span>
+          <span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+        </div>
+        <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="Kalender bulanan">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+
+      <!-- Day task peek panel -->
+      <div class="day-peek" id="dayPeek" aria-live="polite">
+        <p class="day-peek-empty">Klik tanggal untuk melihat tugas hari itu.</p>
+      </div>
+
+      <!-- Progress section -->
+      <div class="progress-section">
+        <div class="progress-header">
+          <span class="progress-label">Produktivitas Minggu Ini</span>
+          <span class="progress-value" id="progressValue">0%</span>
+        </div>
+        <div class="progress-bar-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar-fill" id="progressFill"></div>
+          <div class="progress-bar-doodle" aria-hidden="true">✏</div>
+        </div>
+        <div class="progress-stats">
+          <span id="statDone">0 selesai</span>
+          <span id="statPending">0 tertunda</span>
+        </div>
+      </div>
+
+      <!-- Sticker decorations -->
+      <div class="sticker sticker-star" aria-hidden="true">★</div>
+      <div class="sticker sticker-heart" aria-hidden="true">♡</div>
+
+    </section>
+
+    <!-- ===== RIGHT PAGE: TASK MANAGER ===== -->
+    <section class="page page-right" aria-label="Manajemen tugas">
+
+      <!-- Page header -->
+      <div class="page-header">
+        <h2 class="page-title">Tugas</h2>
+        <div class="filter-chips" role="group" aria-label="Filter kategori">
+          <button class="chip chip-active" data-filter="all">Semua</button>
+          <button class="chip" data-filter="pr">📚 PR</button>
+          <button class="chip" data-filter="ujian">📝 Ujian</button>
+          <button class="chip" data-filter="proyek">🔧 Proyek</button>
+          <button class="chip" data-filter="lainnya">📌 Lainnya</button>
+        </div>
+      </div>
+
+      <!-- Add task form -->
+      <div class="add-task-panel">
+        <div class="task-form" id="taskForm" role="form" aria-label="Form tambah tugas">
+          <div class="form-row">
+            <input 
+              type="text" 
+              id="taskTitle" 
+              class="task-input" 
+              placeholder="Nama tugas..." 
+              autocomplete="off"
+              aria-label="Nama tugas"
+              maxlength="100"
+            />
+            <select id="taskCategory" class="task-select" aria-label="Kategori tugas">
+              <option value="pr">📚 PR</option>
+              <option value="ujian">📝 Ujian</option>
+              <option value="proyek">🔧 Proyek</option>
+              <option value="lainnya">📌 Lainnya</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="deadline-wrapper">
+              <label for="taskDeadline" class="deadline-label">⏰ Deadline:</label>
+              <input 
+                type="date" 
+                id="taskDeadline" 
+                class="task-input task-date" 
+                aria-label="Tanggal deadline"
+              />
+            </div>
+            <textarea 
+              id="taskNote" 
+              class="task-textarea" 
+              placeholder="Catatan singkat (opsional)..." 
+              rows="2"
+              maxlength="200"
+              aria-label="Catatan tugas"
+            ></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn-cancel hidden" id="cancelEditBtn">✕ Batal</button>
+            <button class="btn-add" id="submitTaskBtn" aria-label="Tambah tugas">
+              <span class="btn-icon">+</span>
+              <span class="btn-text">Tambah Tugas</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Task list -->
+      <div class="task-list-wrapper">
+        <ul 
+          class="task-list" 
+          id="taskList" 
+          role="list"
+          aria-label="Daftar tugas"
+          aria-live="polite"
+        >
+          <!-- Tasks injected by JS -->
+        </ul>
+
+        <!-- Empty state -->
+        <div class="empty-state hidden" id="emptyState" aria-live="polite">
+          <div class="empty-doodle" aria-hidden="true">
+            <svg viewBox="0 0 120 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M20 60 Q35 20 60 40 Q85 60 100 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" stroke-dasharray="4 4"/>
+              <circle cx="60" cy="40" r="3" fill="currentColor" opacity="0.5"/>
+              <path d="M45 65 L50 55 L55 60" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M30 35 Q32 30 37 33" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+            </svg>
+          </div>
+          <p class="empty-title">Tidak ada tugas</p>
+          <p class="empty-sub">Tambah tugas baru di atas ↑</p>
+        </div>
+      </div>
+
+      <!-- Ruled lines decoration -->
+      <div class="ruled-lines" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ===== TOAST NOTIFICATIONS ===== -->
+  <div class="toast-container" id="toastContainer" aria-live="assertive" aria-atomic="true"></div>
+
+  <!-- ===== DELETE CONFIRM MODAL ===== -->
+  <div class="modal-overlay hidden" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-box">
+      <h3 class="modal-title" id="deleteModalTitle">Hapus Tugas?</h3>
+      <p class="modal-body">Tugas ini akan dihapus permanen dan tidak bisa dikembalikan.</p>
+      <div class="modal-actions">
+        <button class="btn-modal-cancel" id="cancelDeleteBtn">Batal</button>
+        <button class="btn-modal-confirm" id="confirmDeleteBtn">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
